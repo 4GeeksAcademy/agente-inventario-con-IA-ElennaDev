@@ -1,0 +1,69 @@
+actor,message,tool_call,timestamp
+user,¿Qué productos están por agotarse?,,2026-12-30T12:23:16+01:00
+agent,{},get_low_stock_alerts,2026-12-30T12:23:16+01:00
+tool,"[{""name"": ""Leche de almendra"", ""quantity"": 6.0, ""unit"": ""unidades"", ""id"": 5, ""low_stock"": true}, {""name"": ""Sirope de caramelo"", ""quantity"": 4.0, ""unit"": ""botellas"", ""id"": 7, ""low_stock"": true}, {""name"": ""Azúcar moreno"", ""quantity"": 7.5, ""unit"": ""kg"", ""id"": 8, ""low_stock"": true}]",get_low_stock_alerts,2026-12-30T12:23:16+01:00
+agent,"Leche de almendra: 6 unidades.  
+Sirope de caramelo: 4 botellas.  
+Azúcar moreno: 7.5 kg.",,2026-12-30T12:23:17+01:00
+user,Vendimos 12 bolsas de arábica hoy,,2026-12-30T12:23:26+01:00
+agent,{},list_products,2026-12-30T12:23:26+01:00
+tool,"[{""name"": ""Café arábica"", ""quantity"": 40.0, ""unit"": ""bolsas"", ""id"": 1, ""low_stock"": false}, {""name"": ""Café robusta"", ""quantity"": 25.0, ""unit"": ""bolsas"", ""id"": 2, ""low_stock"": false}, {""name"": ""Leche de avena"", ""quantity"": 18.0, ""unit"": ""unidades"", ""id"": 3, ""low_stock"": false}, {""name"": ""Leche entera"", ""quantity"": 36.0, ""unit"": ""unidades"", ""id"": 4, ""low_stock"": false}, {""name"": ""Leche de almendra"", ""quantity"": 6.0, ""unit"": ""unidades"", ""id"": 5, ""low_stock"": true}, {""name"": ""Sirope de vainilla"", ""quantity"": 12.0, ""unit"": ""botellas"", ""id"": 6, ""low_stock"": false}, {""name"": ""Sirope de caramelo"", ""quantity"": 4.0, ""unit"": ""botellas"", ""id"": 7, ""low_stock"": true}, {""name"": ""Azúcar moreno"", ""quantity"": 7.5, ""unit"": ""kg"", ""id"": 8, ""low_stock"": true}, {""name"": ""Vasos de cartón"", ""quantity"": 15.0, ""unit"": ""cajas"", ""id"": 9, ""low_stock"": false}, {""name"": ""Filtros de papel"", ""quantity"": 10.0, ""unit"": ""cajas"", ""id"": 10, ""low_stock"": false}]",list_products,2026-12-30T12:23:26+01:00
+agent,"{""delta"":-12,""product_id"":1}",update_stock,2026-12-30T12:23:26+01:00
+tool,"{""name"": ""Café arábica"", ""quantity"": 28.0, ""unit"": ""bolsas"", ""id"": 1, ""low_stock"": false}",update_stock,2026-12-30T12:23:26+01:00
+agent,Venta registrada: 12 bolsas de Café arábica. Quedan 28 bolsas.,,2026-12-30T12:23:27+01:00
+user,Vendimos 10 unidades de leche de avena,,2026-12-30T12:23:33+01:00
+agent,"{""delta"":-10,""product_id"":3}",update_stock,2026-12-30T12:23:34+01:00
+tool,"{""name"": ""Leche de avena"", ""quantity"": 8.0, ""unit"": ""unidades"", ""id"": 3, ""low_stock"": true}",update_stock,2026-12-30T12:23:34+01:00
+agent,Venta registrada: 10 unidades de Leche de avena. Quedan 8 unidades (stock bajo).Venta registrada: 10 unidades de Leche de avena. Quedan 8 unidades (stock bajo).,,2026-12-30T12:23:34+01:00
+user,Vendimos 50 unidades de leche entera,,2026-12-30T12:23:42+01:00
+agent,No se pudo registrar la venta: solo quedan 36 unidades de leche entera. No hay suficiente stock para vender 50 unidades.,,2026-12-30T12:23:42+01:00
+user,Llegaron 10 unidades de leche,,2026-12-30T12:23:54+01:00
+agent,¿A cuál de los productos de leche te refieres: **Leche de avena** o **Leche entera**? (Ambos usan la unidad “unidades”).,,2026-12-30T12:23:54+01:00
+user,leche entera,,2026-12-30T12:24:03+01:00
+agent,{},list_products,2026-12-30T12:24:03+01:00
+tool,"[{""name"": ""Café arábica"", ""quantity"": 28.0, ""unit"": ""bolsas"", ""id"": 1, ""low_stock"": false}, {""name"": ""Café robusta"", ""quantity"": 25.0, ""unit"": ""bolsas"", ""id"": 2, ""low_stock"": false}, {""name"": ""Leche de avena"", ""quantity"": 8.0, ""unit"": ""unidades"", ""id"": 3, ""low_stock"": true}, {""name"": ""Leche entera"", ""quantity"": 36.0, ""unit"": ""unidades"", ""id"": 4, ""low_stock"": false}, {""name"": ""Leche de almendra"", ""quantity"": 6.0, ""unit"": ""unidades"", ""id"": 5, ""low_stock"": true}, {""name"": ""Sirope de vainilla"", ""quantity"": 12.0, ""unit"": ""botellas"", ""id"": 6, ""low_stock"": false}, {""name"": ""Sirope de caramelo"", ""quantity"": 4.0, ""unit"": ""botellas"", ""id"": 7, ""low_stock"": true}, {""name"": ""Azúcar moreno"", ""quantity"": 7.5, ""unit"": ""kg"", ""id"": 8, ""low_stock"": true}, {""name"": ""Vasos de cartón"", ""quantity"": 15.0, ""unit"": ""cajas"", ""id"": 9, ""low_stock"": false}, {""name"": ""Filtros de papel"", ""quantity"": 10.0, ""unit"": ""cajas"", ""id"": 10, ""low_stock"": false}]",list_products,2026-12-30T12:24:03+01:00
+agent,"{""delta"":10,""product_id"":4}",update_stock,2026-12-30T12:24:04+01:00
+tool,"{""name"": ""Leche entera"", ""quantity"": 46.0, ""unit"": ""unidades"", ""id"": 4, ""low_stock"": false}",update_stock,2026-12-30T12:24:04+01:00
+agent,Entrega registrada: 10 unidades de Leche entera. Quedan 46 unidades.Entrega registrada: 10 unidades de Leche entera. Quedan 46 unidades.,,2026-12-30T12:24:04+01:00
+user,Llegaron 5 kg de café arábica,,2026-12-30T12:24:17+01:00
+agent,"El producto **Café arábica** está registrado con la unidad **bolsas**. ¿Quieres registrar la entrega en bolsas (por ejemplo, 5 bolsas) o cambiar la unidad a kilogramos? Por favor indícame la unidad y la cantidad que deseas registrar.",,2026-12-30T12:24:17+01:00
+user,Acaban de llegar 30 unidades de leche de avena,,2026-12-30T12:26:38+01:00
+agent,{},list_products,2026-12-30T12:26:38+01:00
+tool,"[{""name"": ""Café arábica"", ""quantity"": 40.0, ""unit"": ""bolsas"", ""id"": 1, ""low_stock"": false}, {""name"": ""Café robusta"", ""quantity"": 25.0, ""unit"": ""bolsas"", ""id"": 2, ""low_stock"": false}, {""name"": ""Leche de avena"", ""quantity"": 18.0, ""unit"": ""unidades"", ""id"": 3, ""low_stock"": false}, {""name"": ""Leche entera"", ""quantity"": 36.0, ""unit"": ""unidades"", ""id"": 4, ""low_stock"": false}, {""name"": ""Leche de almendra"", ""quantity"": 6.0, ""unit"": ""unidades"", ""id"": 5, ""low_stock"": true}, {""name"": ""Sirope de vainilla"", ""quantity"": 12.0, ""unit"": ""botellas"", ""id"": 6, ""low_stock"": false}, {""name"": ""Sirope de caramelo"", ""quantity"": 4.0, ""unit"": ""botellas"", ""id"": 7, ""low_stock"": true}, {""name"": ""Azúcar moreno"", ""quantity"": 7.5, ""unit"": ""kg"", ""id"": 8, ""low_stock"": true}, {""name"": ""Vasos de cartón"", ""quantity"": 15.0, ""unit"": ""cajas"", ""id"": 9, ""low_stock"": false}, {""name"": ""Filtros de papel"", ""quantity"": 10.0, ""unit"": ""cajas"", ""id"": 10, ""low_stock"": false}]",list_products,2026-12-30T12:26:38+01:00
+agent,"{""delta"":30,""product_id"":3}",update_stock,2026-12-30T12:26:38+01:00
+tool,"{""name"": ""Leche de avena"", ""quantity"": 48.0, ""unit"": ""unidades"", ""id"": 3, ""low_stock"": false}",update_stock,2026-12-30T12:26:38+01:00
+agent,Entrega registrada: 30 unidades de leche de avena. Stock actual: 48 unidades.,,2026-12-30T12:26:38+01:00
+user,Llegaron 5 cajas de té verde,,2026-12-30T12:26:43+01:00
+agent,No tengo registrado el producto “té verde”. ¿Quieres crearlo con 5 cajas?,,2026-12-30T12:26:44+01:00
+user,si,,2026-12-30T12:26:54+01:00
+agent,"{""name"":""té verde"",""quantity"":5,""unit"":""cajas""}",add_product,2026-12-30T12:26:54+01:00
+tool,"{""name"": ""té verde"", ""quantity"": 5.0, ""unit"": ""cajas"", ""id"": 11, ""low_stock"": true}",add_product,2026-12-30T12:26:54+01:00
+agent,"Producto creado: té verde, 5 cajas. Stock bajo (menos de 10).",,2026-12-30T12:26:54+01:00
+user,¿Qué productos están por agotarse?,,2026-12-30T12:27:01+01:00
+agent,{},get_low_stock_alerts,2026-12-30T12:27:01+01:00
+tool,"[{""name"": ""Leche de almendra"", ""quantity"": 6.0, ""unit"": ""unidades"", ""id"": 5, ""low_stock"": true}, {""name"": ""Sirope de caramelo"", ""quantity"": 4.0, ""unit"": ""botellas"", ""id"": 7, ""low_stock"": true}, {""name"": ""Azúcar moreno"", ""quantity"": 7.5, ""unit"": ""kg"", ""id"": 8, ""low_stock"": true}, {""name"": ""té verde"", ""quantity"": 5.0, ""unit"": ""cajas"", ""id"": 11, ""low_stock"": true}]",get_low_stock_alerts,2026-12-30T12:27:01+01:00
+agent,"Productos por agotarse:
+- Leche de almendra: 6 unidades
+- Sirope de caramelo: 4 botellas
+- Azúcar moreno: 7.5 kg
+- té verde: 5 cajas.",,2026-12-30T12:27:02+01:00
+user,Vendimos 10 unidades de leche de avena,,2026-12-30T12:30:52+01:00
+agent,{},list_products,2026-12-30T12:30:52+01:00
+tool,"[{""name"": ""Café arábica"", ""quantity"": 40.0, ""unit"": ""bolsas"", ""id"": 1, ""low_stock"": false}, {""name"": ""Café robusta"", ""quantity"": 25.0, ""unit"": ""bolsas"", ""id"": 2, ""low_stock"": false}, {""name"": ""Leche de avena"", ""quantity"": 18.0, ""unit"": ""unidades"", ""id"": 3, ""low_stock"": false}, {""name"": ""Leche entera"", ""quantity"": 36.0, ""unit"": ""unidades"", ""id"": 4, ""low_stock"": false}, {""name"": ""Leche de almendra"", ""quantity"": 6.0, ""unit"": ""unidades"", ""id"": 5, ""low_stock"": true}, {""name"": ""Sirope de vainilla"", ""quantity"": 12.0, ""unit"": ""botellas"", ""id"": 6, ""low_stock"": false}, {""name"": ""Sirope de caramelo"", ""quantity"": 4.0, ""unit"": ""botellas"", ""id"": 7, ""low_stock"": true}, {""name"": ""Azúcar moreno"", ""quantity"": 7.5, ""unit"": ""kg"", ""id"": 8, ""low_stock"": true}, {""name"": ""Vasos de cartón"", ""quantity"": 15.0, ""unit"": ""cajas"", ""id"": 9, ""low_stock"": false}, {""name"": ""Filtros de papel"", ""quantity"": 10.0, ""unit"": ""cajas"", ""id"": 10, ""low_stock"": false}]",list_products,2026-12-30T12:30:52+01:00
+agent,"{""delta"":-10,""product_id"":3}",update_stock,2026-12-30T12:30:53+01:00
+tool,"{""name"": ""Leche de avena"", ""quantity"": 8.0, ""unit"": ""unidades"", ""id"": 3, ""low_stock"": true}",update_stock,2026-12-30T12:30:53+01:00
+agent,Venta registrada. Quedan 8 unidades de Leche de avena (stock bajo).,,2026-12-30T12:30:53+01:00
+user,Vendimos 50 unidades de leche entera,,2026-12-30T12:31:00+01:00
+agent,{},list_products,2026-12-30T12:31:00+01:00
+tool,"[{""name"": ""Café arábica"", ""quantity"": 40.0, ""unit"": ""bolsas"", ""id"": 1, ""low_stock"": false}, {""name"": ""Café robusta"", ""quantity"": 25.0, ""unit"": ""bolsas"", ""id"": 2, ""low_stock"": false}, {""name"": ""Leche de avena"", ""quantity"": 8.0, ""unit"": ""unidades"", ""id"": 3, ""low_stock"": true}, {""name"": ""Leche entera"", ""quantity"": 36.0, ""unit"": ""unidades"", ""id"": 4, ""low_stock"": false}, {""name"": ""Leche de almendra"", ""quantity"": 6.0, ""unit"": ""unidades"", ""id"": 5, ""low_stock"": true}, {""name"": ""Sirope de vainilla"", ""quantity"": 12.0, ""unit"": ""botellas"", ""id"": 6, ""low_stock"": false}, {""name"": ""Sirope de caramelo"", ""quantity"": 4.0, ""unit"": ""botellas"", ""id"": 7, ""low_stock"": true}, {""name"": ""Azúcar moreno"", ""quantity"": 7.5, ""unit"": ""kg"", ""id"": 8, ""low_stock"": true}, {""name"": ""Vasos de cartón"", ""quantity"": 15.0, ""unit"": ""cajas"", ""id"": 9, ""low_stock"": false}, {""name"": ""Filtros de papel"", ""quantity"": 10.0, ""unit"": ""cajas"", ""id"": 10, ""low_stock"": false}]",list_products,2026-12-30T12:31:00+01:00
+agent,No se pudo registrar la venta: solo hay 36 unidades de Leche entera en stock. El stock permanece sin cambios.,,2026-12-30T12:31:01+01:00
+user,Llegaron 10 unidades de leche,,2026-12-30T12:31:09+01:00
+agent,"¿A cuál de los productos de leche te refieres? Tenemos:
+
+- Leche de avena  
+- Leche entera  
+- Leche de almendra  
+
+Indica el nombre exacto para registrar la entrega.",,2026-12-30T12:31:09+01:00
+user,Llegaron 5 kg de café arábica,,2026-12-30T12:31:21+01:00
+agent,"El producto **Café arábica** está registrado en unidades de *bolsas*, pero la entrega que indicas es en *kg*. No puedo registrar la entrada con una unidad distinta. ¿Quieres registrar la entrega en bolsas (especifica cuántas) o crear un nuevo producto con esa unidad?",,2026-12-30T12:31:21+01:00

@@ -1,59 +1,91 @@
-# Python Hello
+# Agente de inventario con IA
 
-The most basic boilerplate to start a Python project at 4Geeks: start your very first Python project from scratch.
+Un asistente para gestionar el stock de una tienda de suministros para cafeterías escribiendo en lenguaje natural. Carla, la dueña, puede escribir "vendimos 12 bolsas de arábica" o "¿qué está por agotarse?", y el agente consulta o actualiza el inventario.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/4GeeksAcademy/python-hello)
+## Cómo funciona
 
-## Getting started
-
-### Option 1: Codespaces or Dev Container (recommended)
-
-Open this repository in GitHub Codespaces (or in VS Code with the Dev Containers extension). Everything is installed for you automatically:
-
-- Python 3.15
-- [uv](https://docs.astral.sh/uv/), the package and project manager
-- The 4Geeks Student extension and the Python extensions for VS Code
-
-### Option 2: Local setup
-
-Make sure you have Python 3.15 or newer installed. We strongly recommend [installing uv](https://docs.astral.sh/uv/getting-started/installation/), which can also install Python for you. Then run:
-
-```bash
-$ uv sync
+```text
+Tú (terminal) ──► agent.py ──► Groq
+                     │
+                     ▼
+                api/app.py ──► products.csv
 ```
 
-## What to do next?
+- **La API** (`api/app.py`) guarda los productos en `products.csv` y aplica las reglas, como no vender más de lo que hay.
+- **Groq** ejecuta el modelo de IA. Interpreta cada mensaje y decide qué hacer, pero no toca los datos.
+- **El agente** (`agent.py`) los conecta: envía tu mensaje a Groq, llama a la API cuando el modelo lo pide y te muestra la respuesta. Registra cada paso en `conversation_log.csv`.
 
-Open the `main.py` file and start writing your code.
+El bucle del agente está escrito a mano, sin frameworks de agentes.
 
-Execute your code by typing the following command on your terminal:
+## Instalación
+
+Necesitas [uv](https://docs.astral.sh/uv/getting-started/installation/), que también instala Python 3.15 si no lo tienes, y una clave de API de [Groq](https://console.groq.com/keys).
+
+1. Descarga el proyecto e instala las dependencias:
+
+   ```bash
+   git clone https://github.com/4GeeksAcademy/agente-inventario-con-IA-ElennaDev.git
+   cd agente-inventario-con-IA-ElennaDev
+   uv sync
+   ```
+
+2. Crea tu archivo `.env`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Abre `.env` y sustituye `tu_clave_aqui` por tu clave de Groq. Las otras dos variables ya tienen valores que funcionan.
+
+Git ignora `.env`. No pongas nunca tu clave en `.env.example`, que sí se sube al repositorio.
+
+## Uso
+
+Abre dos terminales en la carpeta del proyecto. Arranca primero la API.
+
+**Terminal 1: API**
 
 ```bash
-$ uv run main.py
+uv run uvicorn api.app:app --reload
 ```
 
-You can create and include as many Python files (a.k.a. modules) as you want using `import` statements.
-
-### Installing packages
+**Terminal 2: agente**
 
 ```bash
-$ uv add requests
+uv run python agent.py
 ```
 
-This adds the package to `pyproject.toml` and `uv.lock`, so anyone who clones your project gets the same versions with `uv sync`.
+Para detenerlos, cierra primero el agente escribiendo `salir` o pulsando `Ctrl + C`. Después, pulsa `Ctrl + C` en el terminal de la API. Los productos y el registro se conservan.
 
-## Alternative: using pip
+Con la API en marcha, también puedes probar sus endpoints en <http://127.0.0.1:8000/docs>.
 
-If you prefer not to use uv, you can work with the standard `venv` and `pip` tools:
+### Ejemplos de mensajes
+
+| Mensaje | Qué hace el agente |
+|---|---|
+| Acaban de llegar 30 unidades de leche de avena | Suma 30 al stock |
+| Vendimos 12 bolsas de arábica hoy | Resta 12 y avisa si quedan menos de 10 |
+| ¿Qué productos están por agotarse? | Muestra los que tienen menos de 10 |
+| Vendimos 500 cajas de vasos | No registra la venta y dice cuánto queda |
+| Llegaron 10 unidades de leche | Pregunta qué leche es |
+| Llegaron 5 cajas de té verde | Pregunta si quieres crear el producto |
+
+## Pruebas
 
 ```bash
-$ python3 -m venv .venv
-$ source .venv/bin/activate      # On Windows: .venv\Scripts\activate
-$ python3 main.py
+uv run pytest
 ```
 
-To install a package, run `pip install requests`, and remember to add it to the `dependencies` list in `pyproject.toml` so your project keeps track of it.
+No necesitan clave, no gastan peticiones de Groq y no modifican `products.csv` ni `conversation_log.csv`.
 
-### Contributors
+## Límites
 
-This template was built as part of the [4Geeks Python Resources](https://4geeks.com/technology/python) for learning at [4Geeks.com](https://4geeks.com) by [Alejandro Sanchez](https://twitter.com/alesanchezr) and [many other contributors](https://github.com/4GeeksAcademy/python-hello/graphs/contributors).
+- **Stock único.** Hay un solo stock para toda la tienda: no se separa por local.
+- **Plan gratuito de Groq.** El modelo `openai/gpt-oss-120b` admite 10 peticiones por minuto y 100 al día (consultado en diciembre de 2026). Registrar una venta suele gastar 3. Al llegar al límite, el agente avisa y puedes continuar más tarde. Consulta los límites de tu cuenta en <https://console.groq.com/settings/limits>.
+- **Mensajes largos.** El agente da un máximo de 5 pasos por mensaje. Si tienes que registrar más de 3 productos, repártelos en varios mensajes.
+- **Sin memoria entre sesiones.** Al cerrar el agente, olvida la conversación, aunque quede guardada en el registro.
+- **No subas datos reales.** `products.csv` y `conversation_log.csv` forman parte del repositorio. Usa solo datos ficticios y revisa ambos archivos antes de cada commit.
+
+## Más información
+
+La carpeta [`specs/agent/`](specs/agent/) contiene la [especificación](specs/agent/spec.md), el [plan técnico](specs/agent/plan.md) y las [tareas](specs/agent/tasks.md).
