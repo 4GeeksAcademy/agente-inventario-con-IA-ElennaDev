@@ -3,7 +3,9 @@
 El modelo se simula con un servidor local que devuelve respuestas preparadas.
 """
 
+import csv
 import json
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 
@@ -18,6 +20,14 @@ CATALOG = """id,name,quantity,unit
 1,Leche de avena,18,unidades
 2,Azúcar moreno,7.5,kg
 """
+
+
+@pytest.fixture(autouse=True)
+def log_file(tmp_path, monkeypatch):
+    """Registro temporal para todas las pruebas: nunca se toca el real."""
+    file = tmp_path / "conversation_log.csv"
+    monkeypatch.setattr(agent, "LOG_FILE", file)
+    return file
 
 
 @pytest.fixture
@@ -326,6 +336,28 @@ def test_empty_reply_gets_a_notice(session, groq):
     assert_session_continues(session, groq)
 
 
+def test_duplicated_reply_is_kept_once(session, groq, log_file):
+    text = "Venta registrada: 10 unidades. Quedan 8 (stock bajo)."
+    groq.says(text + text)
+    assert session.send("Vendimos 10") == text
+    assert session.messages[-1]["content"] == text
+    assert read_log(log_file)[-1]["message"] == text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Quedan 8. Quedan 8. Quedan 8.",  # tres veces
+        "Quedan 8.Quedan 9.",
+        "Vale. Quedan 8.Quedan 8.",  # solo se repite una parte
+        "88",  # una cantidad, no una frase repetida
+    ],
+)
+def test_other_replies_are_not_changed(session, groq, text):
+    groq.says(text)
+    assert session.send("Hola") == text
+
+
 # --- Límite de iteraciones ---
 
 
@@ -487,3 +519,128 @@ def test_ctrl_c_and_end_of_input_exit_cleanly(terminal, groq, capsys, ending):
     assert agent.main() == 0
     assert "Hasta luego" in capsys.readouterr().out
     assert groq.requests == []
+
+
+# --- Registro ---
+
+
+def read_log(file):
+    with file.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def actors(file):
+    return [(row["actor"], row["tool_call"]) for row in read_log(file)]
+
+
+def test_log_has_one_header_and_four_fields(log_file):
+    agent.log_event("user", "Hola")
+    agent.log_event("tool", "[]", "list_products")
+
+    lines = log_file.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "actor,message,tool_call,timestamp"
+    assert len(lines) == 3
+    first, second = read_log(log_file)
+    assert (first["actor"], first["message"], first["tool_call"]) == ("user", "Hola", "")
+    assert second["tool_call"] == "list_products"
+    for row in (first, second):
+        assert datetime.fromisoformat(row["timestamp"]).tzinfo is not None
+
+
+def test_log_adds_header_to_an_empty_file(log_file):
+    log_file.touch()
+    agent.log_event("user", "Hola")
+    assert len(read_log(log_file)) == 1
+
+
+def test_log_keeps_special_characters(log_file):
+    text = 'Café, "arábica"\ny leche; ñ'
+    agent.log_event("user", text)
+    agent.log_event("agent", "Vale")
+    assert [row["message"] for row in read_log(log_file)] == [text, "Vale"]
+
+
+def test_log_only_appends(log_file):
+    agent.log_event("user", "Primera sesión")
+    before = log_file.read_bytes()
+    agent.log_event("user", "Segunda sesión")
+    assert log_file.read_bytes().startswith(before)
+
+
+def test_log_failure_does_not_stop_the_session(session, groq, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(agent, "LOG_FILE", tmp_path / "no_existe" / "log.csv")
+    groq.says("Hola, Carla.")
+    assert session.send("Hola") == "Hola, Carla."
+    assert "conversation_log.csv" in capsys.readouterr().out
+
+
+def test_one_tool_generates_four_rows(session, groq, log_file):
+    groq.calls(SELL_12)
+    groq.says("Hecho: quedan 6.")
+    session.send("Vendimos 12 de leche de avena")
+
+    assert actors(log_file) == [
+        ("user", ""),
+        ("agent", "update_stock"),
+        ("tool", "update_stock"),
+        ("agent", ""),
+    ]
+    rows = read_log(log_file)
+    assert rows[0]["message"] == "Vendimos 12 de leche de avena"
+    assert json.loads(rows[1]["message"]) == {"product_id": 1, "delta": -12}
+    assert json.loads(rows[2]["message"])["quantity"] == 6
+    assert rows[3]["message"] == "Hecho: quedan 6."
+
+
+def test_events_are_written_as_they_happen(session, groq, log_file, monkeypatch):
+    seen = []
+    call_tool = agent.call_tool
+
+    def spy(*args):
+        seen.extend(actors(log_file))
+        return call_tool(*args)
+
+    monkeypatch.setattr(agent, "call_tool", spy)
+    groq.calls(SELL_12)
+    groq.says("Hecho.")
+    session.send("Vendimos 12")
+    assert seen == [("user", ""), ("agent", "update_stock")]
+
+
+def test_groq_error_is_logged(session, groq, log_file):
+    groq.fails(429)
+    answer = session.send("Hola")
+    assert actors(log_file) == [("user", ""), ("agent", "")]
+    assert read_log(log_file)[-1]["message"] == answer
+
+
+def test_interrupted_tools_are_logged(session, groq, log_file):
+    session.api, _ = broken_api(httpx.ConnectError)
+    groq.calls(("list_products", {}), SELL_12)
+    answer = session.send("Vendimos 12")
+    assert actors(log_file) == [
+        ("user", ""),
+        ("agent", "list_products"),
+        ("tool", "list_products"),
+        ("agent", "update_stock"),
+        ("tool", "update_stock"),
+        ("agent", ""),
+    ]
+    rows = read_log(log_file)
+    assert "No ejecutada" in rows[4]["message"]
+    assert rows[5]["message"] == answer
+
+
+def test_second_session_keeps_the_first(terminal, groq, log_file):
+    groq.says("Uno.")
+    terminal("", "Primera", "salir")
+    agent.main()
+    before = log_file.read_bytes()
+
+    groq.says("Dos.")
+    terminal("Segunda", "salir")
+    agent.main()
+
+    assert log_file.read_bytes().startswith(before)
+    assert [row["message"] for row in read_log(log_file)] == ["Primera", "Uno.", "Segunda", "Dos."]
+    assert "clave-falsa" not in log_file.read_text(encoding="utf-8")

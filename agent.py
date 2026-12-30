@@ -1,7 +1,10 @@
 """Agente de inventario: conversa con Carla y usa la API como herramientas."""
 
+import csv
 import json
 import os
+from datetime import datetime
+from pathlib import Path
 
 import httpx
 import openai
@@ -10,6 +13,8 @@ from dotenv import load_dotenv
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 DEFAULT_API_URL = "http://127.0.0.1:8000"
+LOG_FILE = Path(__file__).resolve().parent / "conversation_log.csv"
+LOG_COLUMNS = ["actor", "message", "tool_call", "timestamp"]
 MAX_ITERATIONS = 5  # peticiones al modelo por cada mensaje de Carla
 
 SYSTEM_PROMPT = """\
@@ -18,12 +23,14 @@ Responde en español, de forma breve y directa, en texto sin formato.
 
 Reglas:
 - Los productos y cantidades salen siempre de las herramientas. No inventes nada.
-- Consulta list_products antes de registrar una entrega o una venta.
+- Antes de registrar un cambio, rechazar una venta o decir cuánto stock hay, consulta siempre \
+list_products en ese mismo mensaje, aunque los datos ya estén en el historial.
 - Di que un cambio está hecho solo si la herramienta lo confirmó.
 - Producto que no existe: pregunta si quiere crearlo y no lo crees hasta que confirme. \
 Pide la cantidad o la unidad si faltan.
-- Nombre que encaja con varios productos: pregunta cuál. No adivines.
-- Unidad distinta a la guardada: pregunta antes de registrar nada. No conviertas unidades.
+- Nombre que encaja con varios productos: menciónalos todos y pregunta cuál. No adivines.
+- Unidad distinta a la guardada: pregunta antes de registrar nada. No conviertas unidades \
+ni ofrezcas cambiar la unidad del producto: no es posible.
 - Mensaje sin unidad: usa la guardada y menciónala al confirmar.
 - Stock insuficiente: explica que la venta no se registró y cuánto queda.
 - Si tras un cambio low_stock es true, avisa en esa misma respuesta de que queda poco y cuánto.
@@ -221,12 +228,38 @@ def describe_change(name: str, arguments: str, result: dict | list) -> str | Non
     return f"{result['name']}: {json.loads(arguments)['delta']:+.12g}, quedan {quantity}"
 
 
+# --- Registro ---
+
+
+def log_event(actor: str, message: str, tool_call: str = "") -> None:
+    """Añade una fila a conversation_log.csv. Nunca modifica las anteriores."""
+    timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    try:
+        # El modo "a" solo permite escribir al final del fichero.
+        with LOG_FILE.open("a", encoding="utf-8", newline="") as file:
+            writer = csv.writer(file, lineterminator="\n")
+            if file.tell() == 0:  # fichero nuevo o vacío
+                writer.writerow(LOG_COLUMNS)
+            writer.writerow([actor, message, tool_call, timestamp])
+    except OSError:
+        print("Aviso: no se puede escribir en conversation_log.csv.")
+
+
 # --- Bucle del agente ---
 
 
 def create_llm(api_key: str) -> openai.OpenAI:
     # Sin reintentos automáticos: gastarían cuota de Groq sin que Carla lo sepa.
     return openai.OpenAI(api_key=api_key, base_url=GROQ_BASE_URL, max_retries=0, timeout=30)
+
+
+def remove_duplicate(text: str) -> str:
+    """Groq a veces repite la respuesta entera. Si es la misma frase dos veces, deja una."""
+    half = text[: len(text) // 2]
+    # Con una sola palabra no se toca: "88" es una cantidad, no un 8 repetido.
+    if text == half * 2 and len(half.split()) > 1:
+        return half
+    return text
 
 
 def run_turn(
@@ -244,10 +277,12 @@ def run_turn(
             saved = "\n".join(f"- {change}" for change in changes)
             notice += f"\nEstos cambios sí se guardaron, no los repitas:\n{saved}"
         messages.append({"role": "assistant", "content": notice})
+        log_event("agent", notice)
         return notice
 
     # OBSERVAR: el mensaje de Carla entra en el historial.
     messages.append({"role": "user", "content": user_text})
+    log_event("user", user_text)
 
     # REPETIR: cada vuelta es una petición al modelo, hasta la respuesta final o el límite.
     for iteration in range(1, MAX_ITERATIONS + 1):
@@ -264,8 +299,10 @@ def run_turn(
         if not reply.tool_calls:
             if not reply.content:
                 return stop("No he podido preparar una respuesta. ¿Me lo puedes repetir?")
-            messages.append({"role": "assistant", "content": reply.content})
-            return reply.content
+            answer = remove_duplicate(reply.content)
+            messages.append({"role": "assistant", "content": answer})
+            log_event("agent", answer)
+            return answer
 
         messages.append(
             {
@@ -294,6 +331,7 @@ def run_turn(
 
         for call in reply.tool_calls:
             name, arguments = call.function.name, call.function.arguments
+            log_event("agent", arguments, name)
             if notice:
                 result = {"error": "No ejecutada: el turno se ha interrumpido."}
             else:
@@ -309,13 +347,9 @@ def run_turn(
 
             # ACTUALIZAR: el resultado entra en el historial y el modelo lo verá
             # en la siguiente vuelta. Toda herramienta pedida necesita un resultado.
-            messages.append(
-                {
-                    "role": "tool",
-                    "tool_call_id": call.id,
-                    "content": json.dumps(result, ensure_ascii=False),
-                }
-            )
+            content = json.dumps(result, ensure_ascii=False)
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": content})
+            log_event("tool", content, name)
 
         if notice:
             return stop(notice)

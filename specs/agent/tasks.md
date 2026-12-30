@@ -91,31 +91,31 @@ En las fases 2 a 5, las pruebas automáticas se escriben dentro de la propia tar
 
 ## Fase 5. Registro
 
-- [ ] **T18. Escribir filas en `conversation_log.csv`**
+- [x] **T18. Escribir filas en `conversation_log.csv`**
   - **Verificar:** las pruebas cubren cabecera única, hora con zona horaria, caracteres especiales y conservación de las filas anteriores.
   - Depende de: T02. CA: 24, 25 (parcial), 26.
 
-- [ ] **T19. Registrar todos los eventos del bucle**
+- [x] **T19. Registrar todos los eventos del bucle**
   - **Verificar:** un mensaje con herramienta genera las cuatro filas en orden, los avisos de error también se registran y una segunda sesión solo añade filas.
   - Depende de: T17, T18. CA: 23, 25.
 
 ## Fase 6. README y pruebas finales
 
-- [ ] **T20. Escribir el README**
+- [x] **T20. Escribir el README**
   - En español: instalación, `.env`, arranque y parada en dos terminales, ejemplos, pruebas, límites de Groq, stock único y aviso de no subir datos reales. Eliminar `README.es.md`.
   - **Verificar:** siguiendo solo el README, el sistema arranca y se detiene.
   - Depende de: T19. CA: 35.
 
-- [ ] **T21. Pasar todas las pruebas automáticas**
+- [x] **T21. Pasar todas las pruebas automáticas**
   - **Verificar:** `uv run pytest` termina sin fallos y sin clave de Groq. `products.csv` no cambia. No hay frameworks de agentes en las dependencias ni en el código.
   - Depende de: T19. CA: 22.
 
-- [ ] **T22. Probar con Groq real** (unas 24 peticiones)
+- [x] **T22. Probar con Groq real** (unas 24 peticiones)
   - Usar solo datos ficticios. Antes de cada criterio, restaurar el catálogo inicial e iniciar una sesión nueva. Espaciar las pruebas para respetar los límites por minuto.
   - **Verificar:** se cumplen los ocho criterios. Si uno falla, se ajustan las instrucciones y se repite.
   - Depende de: T01, T20, T21. CA: 27, 28, 29, 30, 31, 32, 33, 34.
 
-- [ ] **T23. Revisar la entrega**
+- [x] **T23. Revisar la entrega**
   - Restaurar el catálogo inicial. Conservar en `conversation_log.csv` las conversaciones ficticias de T22.
   - **Verificar:** los dos CSV y `.env.example` están incluidos en Git sin claves ni datos reales, y `.env` no lo está.
   - Depende de: T22. CA: 36.

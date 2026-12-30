@@ -250,62 +250,62 @@ La documentación no dice literalmente "sin tarjeta". Sí indica que el método 
 
 *Evalúa: cuatro endpoints con respuestas correctas y persistencia tras reiniciar.*
 
-- [ ] **CA-01.** `GET /inventory` devuelve `200` y todos los productos con sus cinco campos.
-- [ ] **CA-02.** `POST /inventory` con datos válidos devuelve `201` y el producto con un `id` nuevo.
-- [ ] **CA-03.** `POST /inventory` con " LECHE DE AVENA " devuelve `409` si ya existe "Leche de avena".
-- [ ] **CA-04.** `POST /inventory` con nombre vacío, cantidad negativa o unidad fuera de la lista devuelve `422`; con `botellas` devuelve `201`.
-- [ ] **CA-05.** Con 18 unidades, `delta: 30` devuelve `200` y cantidad 48.
-- [ ] **CA-06.** Con 18 unidades, `delta: -20` devuelve `409`, el mensaje indica que quedan 18 unidades y el stock sigue en 18.
-- [ ] **CA-07.** Con 18 unidades, `delta: -18` devuelve `200` y cantidad 0.
-- [ ] **CA-08.** `PATCH` con un id inexistente devuelve `404`; con `delta: 0` devuelve `422`.
-- [ ] **CA-09.** `GET /inventory/alerts` incluye un producto con 9 y excluye uno con 10. Con `threshold=11` incluye ambos.
-- [ ] **CA-10.** Todos los errores devuelven `detail` como texto en español.
-- [ ] **CA-11.** Tras crear y actualizar productos, y reiniciar la API, `GET /inventory` devuelve los mismos datos.
+- [x] **CA-01.** `GET /inventory` devuelve `200` y todos los productos con sus cinco campos.
+- [x] **CA-02.** `POST /inventory` con datos válidos devuelve `201` y el producto con un `id` nuevo.
+- [x] **CA-03.** `POST /inventory` con " LECHE DE AVENA " devuelve `409` si ya existe "Leche de avena".
+- [x] **CA-04.** `POST /inventory` con nombre vacío, cantidad negativa o unidad fuera de la lista devuelve `422`; con `botellas` devuelve `201`.
+- [x] **CA-05.** Con 18 unidades, `delta: 30` devuelve `200` y cantidad 48.
+- [x] **CA-06.** Con 18 unidades, `delta: -20` devuelve `409`, el mensaje indica que quedan 18 unidades y el stock sigue en 18.
+- [x] **CA-07.** Con 18 unidades, `delta: -18` devuelve `200` y cantidad 0.
+- [x] **CA-08.** `PATCH` con un id inexistente devuelve `404`; con `delta: 0` devuelve `422`.
+- [x] **CA-09.** `GET /inventory/alerts` incluye un producto con 9 y excluye uno con 10. Con `threshold=11` incluye ambos.
+- [x] **CA-10.** Todos los errores devuelven `detail` como texto en español.
+- [x] **CA-11.** Tras crear y actualizar productos, y reiniciar la API, `GET /inventory` devuelve los mismos datos.
 
 ### Herramientas
 
 *Evalúa: definiciones fiables y llamada al endpoint correcto.*
 
-- [ ] **CA-12.** Las cuatro herramientas tienen nombre, descripción y parámetros tipados como en la sección 5.
-- [ ] **CA-13.** Cada herramienta llama al método y la ruta de la tabla de la sección 5, con los datos indicados por el modelo.
-- [ ] **CA-14.** Una herramienta inexistente o con argumentos no válidos genera un error para el modelo y la sesión continúa.
+- [x] **CA-12.** Las cuatro herramientas tienen nombre, descripción y parámetros tipados como en la sección 5.
+- [x] **CA-13.** Cada herramienta llama al método y la ruta de la tabla de la sección 5, con los datos indicados por el modelo.
+- [x] **CA-14.** Una herramienta inexistente o con argumentos no válidos genera un error para el modelo y la sesión continúa.
 
 ### Bucle
 
 *Evalúa: ciclo completo, resultados en el historial, varios pasos y ausencia de frameworks.*
 
-- [ ] **CA-15.** El resultado de cada herramienta está en el historial antes de la siguiente petición al modelo.
-- [ ] **CA-16.** El bucle termina cuando el modelo responde sin pedir herramientas.
-- [ ] **CA-17.** Si el modelo pide herramientas sin parar, se hacen exactamente 5 peticiones, el agente avisa y el siguiente mensaje de Carla funciona.
-- [ ] **CA-18.** El segundo mensaje de una sesión se envía al modelo junto con el intercambio anterior.
-- [ ] **CA-19.** Ante un `429` simulado, se hace una sola petición, aparece un aviso claro y el siguiente mensaje funciona.
-- [ ] **CA-20.** Si el `429` llega después de una actualización, el aviso indica que ese cambio sí quedó hecho.
-- [ ] **CA-21.** Con la API apagada, el agente lo explica y la sesión sigue abierta.
-- [ ] **CA-22.** Ni las dependencias ni el código incluyen frameworks de agentes.
+- [x] **CA-15.** El resultado de cada herramienta está en el historial antes de la siguiente petición al modelo.
+- [x] **CA-16.** El bucle termina cuando el modelo responde sin pedir herramientas.
+- [x] **CA-17.** Si el modelo pide herramientas sin parar, se hacen exactamente 5 peticiones, el agente avisa y el siguiente mensaje de Carla funciona.
+- [x] **CA-18.** El segundo mensaje de una sesión se envía al modelo junto con el intercambio anterior.
+- [x] **CA-19.** Ante un `429` simulado, se hace una sola petición, aparece un aviso claro y el siguiente mensaje funciona.
+- [x] **CA-20.** Si el `429` llega después de una actualización, el aviso indica que ese cambio sí quedó hecho.
+- [x] **CA-21.** Con la API apagada, el agente lo explica y la sesión sigue abierta.
+- [x] **CA-22.** Ni las dependencias ni el código incluyen frameworks de agentes.
 
 ### Registro
 
 *Evalúa: cuatro campos en cada evento y solo adición entre sesiones.*
 
-- [ ] **CA-23.** Un mensaje que usa una herramienta genera cuatro filas en este orden: `user`, `agent` con `tool_call`, `tool` y `agent`.
-- [ ] **CA-24.** Todas las filas tienen los cuatro campos y un `timestamp` ISO 8601 con zona horaria.
-- [ ] **CA-25.** Tras una segunda sesión, las filas de la primera siguen idénticas, las nuevas están al final y hay una sola cabecera.
-- [ ] **CA-26.** Un mensaje con comas, comillas y saltos de línea se recupera intacto al leer el CSV.
+- [x] **CA-23.** Un mensaje que usa una herramienta genera cuatro filas en este orden: `user`, `agent` con `tool_call`, `tool` y `agent`.
+- [x] **CA-24.** Todas las filas tienen los cuatro campos y un `timestamp` ISO 8601 con zona horaria.
+- [x] **CA-25.** Tras una segunda sesión, las filas de la primera siguen idénticas, las nuevas están al final y hay una sola cabecera.
+- [x] **CA-26.** Un mensaje con comas, comillas y saltos de línea se recupera intacto al leer el CSV.
 
 ### Conversación con el modelo real
 
 *Evalúa: uso real e interacción de varios pasos. Se parte del catálogo inicial en cada criterio.*
 
-- [ ] **CA-27 [Groq].** "Vendimos 12 bolsas de arábica hoy" deja el café arábica en 28 bolsas y el agente lo confirma.
-- [ ] **CA-28 [Groq].** "¿Qué productos están por agotarse?" devuelve leche de almendra, sirope de caramelo y azúcar moreno, y ninguno más.
-- [ ] **CA-29 [Groq].** "Vendimos 10 unidades de leche de avena" deja 8 unidades y el agente avisa del stock bajo en la misma respuesta.
-- [ ] **CA-30 [Groq].** "Vendimos 50 unidades de leche entera" no cambia el stock y el agente informa de que quedan 36 unidades.
-- [ ] **CA-31 [Groq].** "Llegaron 10 unidades de leche" hace que el agente pregunte qué leche, sin cambiar el stock.
-- [ ] **CA-32 [Groq].** "Llegaron 5 kg de café arábica" hace que el agente pregunte por la unidad, sin cambiar el stock.
-- [ ] **CA-33 [Groq].** "Llegaron 5 cajas de té verde" hace que el agente pregunte antes de crearlo. Tras un "sí", lo crea; al preguntar después por las alertas, el té verde aparece.
-- [ ] **CA-34 [Groq].** "Acaban de llegar 30 unidades de leche de avena" deja 48 unidades y el agente lo confirma.
+- [x] **CA-27 [Groq].** "Vendimos 12 bolsas de arábica hoy" deja el café arábica en 28 bolsas y el agente lo confirma.
+- [x] **CA-28 [Groq].** "¿Qué productos están por agotarse?" devuelve leche de almendra, sirope de caramelo y azúcar moreno, y ninguno más.
+- [x] **CA-29 [Groq].** "Vendimos 10 unidades de leche de avena" deja 8 unidades y el agente avisa del stock bajo en la misma respuesta.
+- [x] **CA-30 [Groq].** "Vendimos 50 unidades de leche entera" no cambia el stock y el agente informa de que quedan 36 unidades.
+- [x] **CA-31 [Groq].** "Llegaron 10 unidades de leche" hace que el agente pregunte qué leche, sin cambiar el stock.
+- [x] **CA-32 [Groq].** "Llegaron 5 kg de café arábica" hace que el agente pregunte por la unidad, sin cambiar el stock.
+- [x] **CA-33 [Groq].** "Llegaron 5 cajas de té verde" hace que el agente pregunte antes de crearlo. Tras un "sí", lo crea; al preguntar después por las alertas, el té verde aparece.
+- [x] **CA-34 [Groq].** "Acaban de llegar 30 unidades de leche de avena" deja 48 unidades y el agente lo confirma.
 
 ### Entrega
 
-- [ ] **CA-35.** El README explica cómo instalar, configurar `.env`, arrancar la API y el agente en dos terminales y detenerlos, y menciona la limitación del stock único.
-- [ ] **CA-36.** `products.csv` y `conversation_log.csv` están en el repositorio con datos ficticios. `.env.example` está sin claves reales, y `.env` no está.
+- [x] **CA-35.** El README explica cómo instalar, configurar `.env`, arrancar la API y el agente en dos terminales y detenerlos, y menciona la limitación del stock único.
+- [x] **CA-36.** `products.csv` y `conversation_log.csv` están en el repositorio con datos ficticios. `.env.example` está sin claves reales, y `.env` no está.
