@@ -51,40 +51,40 @@ En las fases 2 a 5, las pruebas automáticas se escriben dentro de la propia tar
 
 ## Fase 3. Herramientas
 
-- [ ] **T10. Definir las cuatro herramientas**
+- [x] **T10. Definir las cuatro herramientas**
   - **Verificar:** una prueba comprueba nombres, descripciones, tipos, parámetros obligatorios y las seis unidades.
   - Depende de: T02. CA: 12.
 
-- [ ] **T11. Conectar cada herramienta con su endpoint**
+- [x] **T11. Conectar cada herramienta con su endpoint**
   - **Verificar:** las pruebas comprueban método, ruta y datos de cada una, y que un error de la API se devuelve como resultado.
   - Depende de: T08, T09, T10. CA: 13.
 
-- [ ] **T12. Tratar las llamadas no válidas**
+- [x] **T12. Tratar las llamadas no válidas**
   - Cubrir herramienta inexistente, JSON mal formado, argumentos ausentes y `product_id` no entero.
   - **Verificar:** cada caso devuelve un error como resultado y no lanza una excepción.
   - Depende de: T11. CA: 14 (parcial).
 
 ## Fase 4. Bucle
 
-- [ ] **T13. Bucle básico con modelo simulado**
+- [x] **T13. Bucle básico con modelo simulado**
   - Incluye las instrucciones del sistema y el historial en memoria.
   - **Verificar:** las pruebas cubren una respuesta directa, una con herramientas, una herramienta no válida y dos mensajes seguidos en la misma sesión.
   - Depende de: T12. CA: 14, 15, 16, 18.
 
-- [ ] **T14. Límite de 5 iteraciones**
+- [x] **T14. Límite de 5 iteraciones**
   - **Verificar:** con un modelo que siempre pide herramientas, hay exactamente 5 peticiones, un aviso con los cambios hechos y el siguiente mensaje funciona.
   - Depende de: T13. CA: 17.
 
-- [ ] **T15. Errores de Groq**
+- [x] **T15. Errores de Groq**
   - Cubrir `429` con y sin `retry-after`, y otros errores de Groq o de red.
   - **Verificar:** cada error produce una sola petición y un aviso claro, incluye los cambios ya hechos y el siguiente mensaje funciona.
   - Depende de: T13. CA: 19, 20.
 
-- [ ] **T16. API apagada o sin respuesta**
+- [x] **T16. API apagada o sin respuesta**
   - **Verificar:** las pruebas comprueban el aviso de API apagada, el aviso de resultado incierto sin reintento y que el siguiente mensaje funciona.
   - Depende de: T13. CA: 21.
 
-- [ ] **T17. Conversación por terminal**
+- [x] **T17. Conversación por terminal**
   - Leer la configuración, comprobar la clave, repetir el ciclo de preguntas y respuestas, y salir con `salir` o `Ctrl + C`.
   - **Verificar:** las pruebas comprueban que sin clave no arranca, que un mensaje vacío se ignora y que ambas salidas son limpias.
   - Depende de: T14, T15, T16.
